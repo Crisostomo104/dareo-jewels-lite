@@ -23,7 +23,7 @@
                     <?php else: ?>
                         <span class="placeholder" aria-hidden="true">◇</span>
                     <?php endif; ?>
-                    <span class="status-pill">Available</span>
+                    <span class="status-pill" data-en="Available" data-tl="Available pa">Available</span>
                 </div>
                 <p class="card-category"><?= e($product['category']) ?></p>
                 <h3><?= e($product['name']) ?></h3>

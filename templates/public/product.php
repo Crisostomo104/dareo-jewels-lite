@@ -1,5 +1,5 @@
 <div class="detail-wrap">
-<a class="back-link" href="<?= e(url('collection')) ?>">← Back to collection</a>
+<a class="back-link" href="<?= e(url('collection')) ?>" data-en="← Back to collection" data-tl="← Bumalik sa koleksyon">← Back to collection</a>
 <div class="detail-grid">
     <div>
         <div class="product-image large">
@@ -32,19 +32,19 @@
         <?php endif; ?>
         <?php if (trim((string) ($product['description'] ?? '')) !== ''): ?>
         <section class="panel">
-            <h2>Product notes</h2>
+            <h2 data-en="Product notes" data-tl="Detalye ng produkto">Product notes</h2>
             <p><?= e($product['description']) ?></p>
         </section>
         <?php endif; ?>
         <section class="panel inquiry">
-            <h2>Interested in this piece?</h2>
+            <h2 data-en="Interested in this piece?" data-tl="Interesado sa pirasong ito?">Interested in this piece?</h2>
             <?php if ($messenger !== ''): ?>
-                <p class="muted">Message us on Messenger and mention this piece:</p>
+                <p class="muted" data-en="Message us on Messenger and mention this piece:" data-tl="Mag-message sa amin sa Messenger at banggitin ang pirasong ito:">Message us on Messenger and mention this piece:</p>
                 <p class="messenger-url"><?= e($messenger) ?></p>
-                <a class="btn btn-gold" href="<?= e($messenger) ?>" target="_blank" rel="noopener noreferrer">Continue to Messenger ↗</a>
+                <a class="btn btn-gold" href="<?= e($messenger) ?>" target="_blank" rel="noopener noreferrer" data-en="Continue to Messenger ↗" data-tl="Magpatuloy sa Messenger ↗">Continue to Messenger ↗</a>
             <?php else: ?>
-                <p class="muted">Messenger link is not configured yet. Please contact the shop directly.</p>
-                <a class="btn btn-outline" href="<?= e(url('contact')) ?>">Contact us</a>
+                <p class="muted" data-en="Messenger link is not configured yet. Please contact the shop directly." data-tl="Hindi pa naka-set ang Messenger link. Direktang makipag-ugnayan sa tindahan.">Messenger link is not configured yet. Please contact the shop directly.</p>
+                <a class="btn btn-outline" href="<?= e(url('contact')) ?>" data-en="Contact us" data-tl="Makipag-ugnayan">Contact us</a>
             <?php endif; ?>
         </section>
     </div>
