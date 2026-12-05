@@ -33,8 +33,16 @@
                 ?></td>
                 <td data-label="Status"><span class="badge"><?= e($product['status']) ?></span></td>
                 <td class="actions" data-label="Actions"><div class="action-buttons">
-                    <a class="btn btn-ghost small" href="<?= e(url('admin/products/' . (int) $product['id'] . '/edit')) ?>">Edit</a>
-                    <?php if ($product['status'] !== 'Archived'): ?>
+                    <?php if ($product['status'] === 'Archived'): ?>
+                        <form method="post" action="<?= e(url('admin/products/' . (int) $product['id'] . '/restore')) ?>" data-confirm="Restore this product to Available?">
+                            <?= csrf_field() ?><button class="btn btn-ghost small" type="submit">Restore</button>
+                        </form>
+                    <?php elseif ($product['status'] === 'Sold'): ?>
+                        <form method="post" action="<?= e(url('admin/products/' . (int) $product['id'] . '/restock')) ?>" data-confirm="Restock this item as a new Available product? The sold record will stay untouched.">
+                            <?= csrf_field() ?><button class="btn btn-ghost small" type="submit">Restock</button>
+                        </form>
+                    <?php else: ?>
+                        <a class="btn btn-ghost small" href="<?= e(url('admin/products/' . (int) $product['id'] . '/edit')) ?>">Edit</a>
                         <form method="post" action="<?= e(url('admin/products/' . (int) $product['id'] . '/archive')) ?>" data-confirm="Archive this product and hide it from the gallery?">
                             <?= csrf_field() ?><button class="btn btn-ghost small" type="submit">Archive</button>
                         </form>
@@ -73,8 +81,16 @@
                 </div>
                 <div class="pc-sku"><?= e($product['sku']) ?></div>
                 <div class="pc-actions">
-                    <a class="btn btn-ghost small" href="<?= e(url('admin/products/' . (int) $product['id'] . '/edit')) ?>">Edit</a>
-                    <?php if ($product['status'] !== 'Archived'): ?>
+                    <?php if ($product['status'] === 'Archived'): ?>
+                        <form method="post" action="<?= e(url('admin/products/' . (int) $product['id'] . '/restore')) ?>" data-confirm="Restore this product to Available?">
+                            <?= csrf_field() ?><button class="btn btn-ghost small" type="submit">Restore</button>
+                        </form>
+                    <?php elseif ($product['status'] === 'Sold'): ?>
+                        <form method="post" action="<?= e(url('admin/products/' . (int) $product['id'] . '/restock')) ?>" data-confirm="Restock this item as a new Available product? The sold record will stay untouched.">
+                            <?= csrf_field() ?><button class="btn btn-ghost small" type="submit">Restock</button>
+                        </form>
+                    <?php else: ?>
+                        <a class="btn btn-ghost small" href="<?= e(url('admin/products/' . (int) $product['id'] . '/edit')) ?>">Edit</a>
                         <form method="post" action="<?= e(url('admin/products/' . (int) $product['id'] . '/archive')) ?>" data-confirm="Archive this product and hide it from the gallery?">
                             <?= csrf_field() ?><button class="btn btn-ghost small" type="submit">Archive</button>
                         </form>

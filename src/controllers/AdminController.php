@@ -81,24 +81,36 @@ final class AdminController
 
     public function loginForm(): void
     {
+        $username = old('username');
         forget_old();
-        render('admin/login', [], 'layouts/public');
+        render('admin/login', ['oldUsername' => $username], 'layouts/public');
     }
 
     public function login(): void
     {
         $username = request_post('username');
         $password = request_post('password');
+        $lockMessage = sprintf(
+            'You reach your attempts wait for %d minutes to continue login in',
+            (int) ceil(Env::int('LOGIN_LOCKOUT_SECONDS', 300) / 60)
+        );
         if (Auth::loginLocked($username)) {
-            flash('Too many failed sign-in attempts. Please try again later.', 'error');
+            flash($lockMessage, 'error');
+            remember(['username' => $username]);
             redirect('admin/login');
         }
         if (Auth::turnstileEnabled() && !Auth::verifyTurnstile(request_post('cf-turnstile-response', ''))) {
             flash('Captcha verification failed. Please try again.', 'error');
+            remember(['username' => $username]);
             redirect('admin/login');
         }
         if (!Auth::attempt($username, $password)) {
             Auth::recordFailedLogin($username);
+            remember(['username' => $username]);
+            if (Auth::loginLocked($username)) {
+                flash($lockMessage, 'error');
+                redirect('admin/login');
+            }
             flash('Invalid username or password.', 'error');
             redirect('admin/login');
         }
@@ -188,6 +200,12 @@ final class AdminController
         if ($id && !$product) {
             abort_404();
         }
+        if ($product && in_array($product['status'], ['Archived', 'Sold'], true)) {
+            flash($product['status'] === 'Archived'
+                ? 'Archived products cannot be edited. Restore it first.'
+                : 'Sold products cannot be edited. Use Restock to create a new listing.', 'error');
+            redirect('admin/products');
+        }
         $settings = Pricing::settings();
         $nextSku = 'PRDCT-' . str_pad((string) ((int) Database::scalar('SELECT COALESCE(MAX(id), 0) + 1 FROM products')), 6, '0', STR_PAD_LEFT);
         $quote = null;
@@ -201,6 +219,16 @@ final class AdminController
     {
         $this->guard();
         $id = (int) request_post('id');
+        if ($id > 0) {
+            $existingProduct = Database::one('SELECT status FROM products WHERE id = ?', [$id]);
+            if (!$existingProduct) {
+                abort_404();
+            }
+            if (in_array($existingProduct['status'], ['Archived', 'Sold'], true)) {
+                flash('Archived or sold products cannot be edited.', 'error');
+                redirect('admin/products');
+            }
+        }
         $name = request_post('name');
         if ($name === '' || mb_strlen($name) > 150) {
             flash('Product name is required (max 150 characters).', 'error');
@@ -273,9 +301,59 @@ final class AdminController
     public function archiveProduct(int $id): void
     {
         $this->guard();
+        $product = Database::one('SELECT status FROM products WHERE id = ?', [$id]);
+        if (!$product || !in_array($product['status'], ['Available', 'Reserved'], true)) {
+            flash('Only available or reserved products can be archived.', 'error');
+            redirect('admin/products');
+        }
         Database::execute("UPDATE products SET status = 'Archived' WHERE id = ?", [$id]);
         flash('Product archived and hidden from the gallery.');
         redirect('admin/products');
+    }
+
+    public function restoreProduct(int $id): void
+    {
+        $this->guard();
+        $product = Database::one('SELECT status FROM products WHERE id = ?', [$id]);
+        if (!$product || $product['status'] !== 'Archived') {
+            flash('Only archived products can be restored.', 'error');
+            redirect('admin/products');
+        }
+        Database::execute("UPDATE products SET status = 'Available' WHERE id = ?", [$id]);
+        flash('Product restored and set to Available.');
+        redirect('admin/products');
+    }
+
+    public function restockProduct(int $id): void
+    {
+        $this->guard();
+        $product = Database::one('SELECT * FROM products WHERE id = ?', [$id]);
+        if (!$product || $product['status'] !== 'Sold') {
+            flash('Only sold products can be restocked as a new item.', 'error');
+            redirect('admin/products');
+        }
+        Database::execute(
+            'INSERT INTO products (sku, name, category, karat, grams, description, acquisition_cents, direct_cents, status, images, acquired_on, acquisition_paid_on, direct_paid_on, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, \'Available\', ?, ?, NULL, NULL, ?)',
+            [
+                '',
+                $product['name'],
+                $product['category'],
+                $product['karat'] ?? '',
+                $product['grams'] ?? '',
+                $product['description'] ?? '',
+                (int) $product['acquisition_cents'],
+                (int) $product['direct_cents'],
+                $product['images'] ?? '[]',
+                date('Y-m-d'),
+                date('Y-m-d H:i:s'),
+            ]
+        );
+        $newId = (int) Database::pdo()->lastInsertId();
+        $newSku = 'PRDCT-' . str_pad((string) $newId, 6, '0', STR_PAD_LEFT);
+        Database::execute('UPDATE products SET sku = ? WHERE id = ?', [$newSku, $newId]);
+        flash('Restocked as a new product (' . $newSku . '). The sold record was kept untouched.');
+        redirect('admin/products/' . $newId . '/edit');
     }
 
     /* ---------- Sales ---------- */

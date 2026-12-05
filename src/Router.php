@@ -24,6 +24,8 @@ final class Router
         ['GET',  '/admin/products/(\d+)/edit',     'AdminController@productForm'],
         ['POST', '/admin/products',                'AdminController@saveProduct'],
         ['POST', '/admin/products/(\d+)/archive',  'AdminController@archiveProduct'],
+        ['POST', '/admin/products/(\d+)/restore',  'AdminController@restoreProduct'],
+        ['POST', '/admin/products/(\d+)/restock',  'AdminController@restockProduct'],
         ['GET',  '/admin/sales',                   'AdminController@sales'],
         ['GET',  '/admin/sales/new',               'AdminController@saleForm'],
         ['POST', '/admin/sales',                   'AdminController@createSale'],
