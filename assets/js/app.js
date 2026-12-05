@@ -445,3 +445,32 @@ document.querySelectorAll('[data-auto-submit]').forEach(function (field) {
     if (timer !== null) event.preventDefault();
   });
 })();
+
+/* ---------- Product photo popup (non-fullscreen, click outside to close) ---------- */
+(function () {
+  var dialog = document.getElementById('photo-popup-dialog');
+  if (!(dialog instanceof HTMLDialogElement)) return;
+  var popupImg = dialog.querySelector('img');
+  if (!popupImg) return;
+
+  function openPhoto(src, alt) {
+    if (!src) return;
+    popupImg.src = src;
+    if (alt) popupImg.alt = alt;
+    dialog.showModal();
+  }
+
+  document.addEventListener('click', function (event) {
+    var mainImg = event.target.closest('img[data-photo-popup]');
+    if (mainImg) {
+      openPhoto(mainImg.currentSrc || mainImg.src, mainImg.alt);
+      return;
+    }
+    var thumbLink = event.target.closest('a[data-photo-popup-link]');
+    if (thumbLink) {
+      event.preventDefault();
+      var thumbImg = thumbLink.querySelector('img');
+      openPhoto(thumbLink.getAttribute('href'), thumbImg ? thumbImg.alt : '');
+    }
+  });
+})();

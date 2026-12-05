@@ -122,6 +122,11 @@ textarea { resize: vertical; }
 .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.2rem; }
 form label { display: block; font-size: .9rem; font-weight: 600; margin-bottom: .9rem; }
 form label input, form label select, form label textarea { margin-top: .3rem; font-weight: 400; }
+.money-input { display: flex; align-items: center; gap: .35rem; margin-top: .3rem; padding-left: .7rem; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; }
+.money-input:focus-within { border-color: var(--gold-dark); }
+.money-input .money-prefix { color: var(--gold-dark); font-weight: 700; }
+.money-input input { margin-top: 0; border: 0; border-radius: 0; padding-left: 0; background: transparent; }
+.money-input input:focus { outline: none; }
 .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
 .form-actions { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: .5rem; }
 label.check { display: flex; align-items: center; gap: .5rem; font-weight: 400; }
@@ -371,5 +376,28 @@ body.sidebar-open::before { content: ""; position: fixed; inset: 0; background: 
   .modal .form-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
   .modal .form-row label { font-size: .72rem; }
   .modal .form-row input, .modal .form-row select { padding: .45rem .35rem; font-size: .8rem; }
+}
+
+.product-image.large img[data-photo-popup],
+.thumbnails a[data-photo-popup-link] { cursor: zoom-in; }
+
+.photo-popup {
+  border: none;
+  padding: 0;
+  background: transparent;
+  border-radius: 12px;
+  max-width: min(90vw, 720px);
+  max-height: 85vh;
+  overflow: hidden;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
+}
+.photo-popup::backdrop { background: rgba(30, 25, 21, .72); }
+.photo-popup img {
+  display: block;
+  max-width: min(90vw, 720px);
+  max-height: 85vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
 }
 

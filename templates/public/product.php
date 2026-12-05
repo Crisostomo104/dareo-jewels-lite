@@ -4,7 +4,7 @@
     <div>
         <div class="product-image large">
             <?php if ($images !== []): ?>
-                <img src="<?= e(url('assets/uploads/' . $images[0])) ?>" alt="<?= e($product['name']) ?>">
+                <img src="<?= e(url('assets/uploads/' . $images[0])) ?>" alt="<?= e($product['name']) ?>" data-photo-popup>
             <?php else: ?>
                 <span class="placeholder" aria-hidden="true">◇</span>
             <?php endif; ?>
@@ -12,11 +12,16 @@
         <?php if (count($images) > 1): ?>
             <div class="thumbnails">
                 <?php foreach ($images as $image): ?>
-                    <a href="<?= e(url('assets/uploads/' . $image)) ?>" target="_blank" rel="noopener noreferrer">
+                    <a href="<?= e(url('assets/uploads/' . $image)) ?>" data-photo-popup-link>
                         <img src="<?= e(url('assets/uploads/' . $image)) ?>" alt="<?= e($product['name']) ?> thumbnail">
                     </a>
                 <?php endforeach; ?>
             </div>
+        <?php endif; ?>
+        <?php if ($images !== []): ?>
+            <dialog id="photo-popup-dialog" class="photo-popup" aria-label="<?= e($product['name']) ?> full photo">
+                <img src="" alt="<?= e($product['name']) ?>">
+            </dialog>
         <?php endif; ?>
     </div>
     <div class="detail-info">

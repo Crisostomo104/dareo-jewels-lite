@@ -18,7 +18,7 @@ $__active = $__path === '/' ? 'home'
     <title><?= e(Database::setting('business_name', 'DaREO Jewels')) ?> · Jewelry Collection</title>
     <link rel="icon" type="image/png" href="<?= e(url('assets/logo/favicon.png').'?v=1') ?>">
     <link rel="apple-touch-icon" href="<?= e(url('assets/logo/apple-touch-icon.png').'?v=1') ?>">
-    <link rel="stylesheet" href="<?= e(url('assets/css/app.css').'?v=46') ?>">
+    <link rel="stylesheet" href="<?= e(url('assets/css/app.css').'?v=48') ?>">
     <link rel="stylesheet" href="<?= e(url('assets/css/powered-by.css')) ?>">
 </head>
 <body class="public-site">
@@ -50,7 +50,7 @@ $__active = $__path === '/' ? 'home'
     <p>&copy; <?= date('Y') ?> <?= e(Database::setting('business_name', 'DaREO Jewels')) ?></p>
     <?php require dirname(__DIR__) . '/components/powered-by.php'; ?>
 </footer>
-<script src="<?= e(url('assets/js/app.js').'?v=46') ?>"></script>
+<script src="<?= e(url('assets/js/app.js').'?v=48') ?>"></script>
 <script src="<?= e(url('assets/js/powered-by.js')) ?>"></script>
 </body>
 </html>
